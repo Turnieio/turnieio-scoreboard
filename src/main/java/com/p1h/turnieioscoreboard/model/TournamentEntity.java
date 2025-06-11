@@ -18,6 +18,6 @@ public class TournamentEntity {
     private String name;
     private String type; //TODO: should be ENUM
 
-    private List<PlayerEntity> players;
-    private List<BoulderEntity> boulders;
+    private List<String> players;
+    private List<Integer> boulders;
 }

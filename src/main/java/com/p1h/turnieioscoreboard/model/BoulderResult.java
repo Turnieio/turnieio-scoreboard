@@ -20,6 +20,6 @@ public class BoulderResult {
     private int topAttempts;
 
     private String tournamentId;
-    private String playerId;
-    private String boulderId;
+    private String playerName;
+    private String boulderNumber;
 }

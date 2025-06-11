@@ -59,14 +59,6 @@
 <body>
 <h1>Live Scoreboard</h1>
 
-<form onsubmit="sendScore(); return false;">
-    Score: <input type="text" id="score">
-
-    <button type="submit">Submit</button>
-</form>
-
-<ul id="scores"></ul>
-
 <div id="scoreboard-container"></div>
 
 <script>
@@ -76,42 +68,28 @@
         const socket = new SockJS('/ws-scoreboard');
         stompClient = Stomp.over(socket);
         stompClient.connect({}, () => {
-            stompClient.subscribe('/topic/scores', (msg) => {
-                const score = JSON.parse(msg.body);
-                const el = document.createElement("li");
-                el.textContent = `${score.score}`;
-                document.getElementById("scores").appendChild(el);
-            });
-
             stompClient.subscribe('/topic/results', (result) => {
                 console.log(result)
             })
         });
     }
 
-    function sendScore() {
-        const score = {
-            score: document.getElementById("score").value,
-        };
-        stompClient.send("/app/score/update", {}, JSON.stringify(score));
-    }
-
-    function sendBoulderResult(boulder, player) {
-        console.log(`${boulder} + ${player}`)
+    function sendBoulderResult(player, boulder, topAttempts, zoneAttempts, isZone, isTop) {
         const resultDto = {
-            zone: true,
-            top: true,
-            zoneAttempts: 1,
-            topAttempts: 1,
+            zone: isZone,
+            top: isTop,
+            zoneAttempts: zoneAttempts,
+            topAttempts: topAttempts,
             tournamentId: 1,
-            playerId: 1,
-            boulderId: 1
+            playerName: player,
+            boulderNumber: boulder
         };
+        console.log(resultDto)
         stompClient.send("/app/result/update", {}, JSON.stringify(resultDto));
     }
 
     function createMiniTable(player, boulder) {
-        const labels = ["top", "zone", "fail"];
+        const labels = ["top", "zone"];
         const table = document.createElement("table");
         table.className = "mini-table";
 
@@ -141,14 +119,15 @@
             const input = document.createElement("input");
             input.type = "number";
             input.min = "0";
-            input.name = `${label}_attempts_b${boulder}p${player}`;
+            input.defaultValue = "0"
+            input.id = `${label}_attempts_${player}${boulder}`;
             inputCell.appendChild(input);
             row.appendChild(inputCell);
 
             const checkboxCell = document.createElement("td");
             const checkbox = document.createElement("input");
             checkbox.type = "checkbox";
-            checkbox.name = `${label}_done_b${boulder}p${player}`;
+            checkbox.id = `${label}_done_${player}${boulder}`;
             checkboxCell.appendChild(checkbox);
             row.appendChild(checkboxCell);
 
@@ -157,7 +136,14 @@
 
         const submitButton = document.createElement('button')
         submitButton.type = "submit"
-        submitButton.onclick = () => sendBoulderResult(boulder, player)
+        submitButton.onclick = () => {
+            const topAttempts = document.getElementById(`top_attempts_${player}${boulder}`).value
+            const zoneAttempts = document.getElementById(`zone_attempts_${player}${boulder}`).value
+            const isZone = document.getElementById(`zone_done_${player}${boulder}`).checked
+            const isTop = document.getElementById(`top_done_${player}${boulder}`).checked
+
+            sendBoulderResult(player, boulder, topAttempts, zoneAttempts, isZone, isTop)
+        }
         submitButton.textContent = "send"
 
         table.appendChild(submitButton)

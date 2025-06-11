@@ -20,8 +20,8 @@ public class BoulderResultService {
                 resultDto.getZoneAttempts(),
                 resultDto.getTopAttempts(),
                 resultDto.getTournamentId(),
-                resultDto.getPlayerId(),
-                resultDto.getBoulderId());
+                resultDto.getPlayerName(),
+                resultDto.getBoulderNumber());
         repository.save(result);
         return resultDto;
     }
