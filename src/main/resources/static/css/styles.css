@@ -1,0 +1,80 @@
+body {
+    display: flex;
+    height: 100vh;
+    margin: 0;
+    font-family: Arial, sans-serif
+}
+
+#room-list {
+    width: 200px;
+    background: #f4f4f4;
+    border-right: 1px solid #ccc;
+    padding: 10px;
+}
+
+#room-list h3 {
+    margin-top: 0
+}
+
+#room-list button {
+    display: block;
+    width: 100%;
+    margin: 5px 0;
+    padding: 5px;
+    cursor: pointer;
+}
+
+#main-content {
+    flex-grow: 1;
+    padding: 10px;
+    overflow: auto;
+}
+
+table {
+    border-collapse: collapse;
+    width: 90%;
+    margin: 20px auto;
+    text-align: center;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    vertical-align: top;
+}
+
+input[type="number"] {
+    width: 50px;
+    padding: 2px;
+    text-align: center;
+}
+
+.mini-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.mini-table td, .mini-table th {
+    border: none;
+    padding: 2px;
+}
+
+.mini-header-col {
+    text-align: right;
+    font-weight: bold;
+    width: 40px;
+}
+
+.mini-header-row {
+    font-weight: bold;
+    text-align: center;
+}
+
+th {
+    background-color: #f2f2f2;
+}
+
+td:first-child {
+    font-weight: bold;
+    background-color: #fafafa;
+}

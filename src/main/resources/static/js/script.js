@@ -1,0 +1,145 @@
+let tournamentId = null
+let stompClient = null
+let currentSubscription = null
+
+function initPage() {
+    selectRoom(1) //default room
+}
+
+function connect(tournamentId) {
+    if (stompClient && stompClient.connected) {
+        if (currentSubscription) {
+            currentSubscription.unsubscribe()
+        }
+    }
+
+    if (!stompClient || !stompClient.connected) {
+        const socket = new SockJS('/ws-scoreboard')
+        stompClient = Stomp.over(socket)
+        stompClient.connect({}, () => subscribeToTournament(tournamentId))
+    } else {
+        subscribeToTournament(tournamentId)
+    }
+}
+
+function subscribeToTournament(tournamentId) {
+    currentSubscription = stompClient.subscribe(`/topic/results/${tournamentId}`, (message) => {
+        const result = JSON.parse(message.body)
+        console.log("Update from tournament " + tournamentId, result)
+        // TODO: update fields
+    })
+}
+
+function sendBoulderResult(player, boulder, topAttempts, zoneAttempts, isZone, isTop) {
+    const resultDto = {
+        zone: isZone,
+        top: isTop,
+        zoneAttempts: zoneAttempts,
+        topAttempts: topAttempts,
+        tournamentId: tournamentId,
+        playerName: player,
+        boulderNumber: boulder
+    }
+    stompClient.send(`/app/result/update/${tournamentId}`, {}, JSON.stringify(resultDto))
+}
+
+function createMiniTable(player, boulder) {
+    const labels = ["top", "zone"]
+    const table = document.createElement("table")
+    table.className = "mini-table"
+
+    const headerRow = document.createElement("tr")
+    headerRow.appendChild(document.createElement("th"))
+    headerRow.innerHTML += "<th class='mini-header-row'>Attempts</th><th class='mini-header-row'>Done</th>"
+    table.appendChild(headerRow)
+
+    labels.forEach(label => {
+        const row = document.createElement("tr")
+
+        const labelCell = document.createElement("td")
+        labelCell.textContent = label
+        labelCell.className = "mini-header-col"
+        row.appendChild(labelCell)
+
+        const inputCell = document.createElement("td")
+        const input = document.createElement("input")
+        input.type = "number"
+        input.min = "0"
+        input.defaultValue = "0"
+        input.id = `${label}_attempts_${player}${boulder}`
+        inputCell.appendChild(input)
+        row.appendChild(inputCell)
+
+        const checkboxCell = document.createElement("td")
+        const checkbox = document.createElement("input")
+        checkbox.type = "checkbox"
+        checkbox.id = `${label}_done_${player}${boulder}`
+        checkboxCell.appendChild(checkbox)
+        row.appendChild(checkboxCell)
+
+        table.appendChild(row)
+    })
+
+    const submitButton = document.createElement('button')
+    submitButton.type = "submit"
+    submitButton.textContent = "send"
+    submitButton.onclick = () => {
+        const topAttempts = document.getElementById(`top_attempts_${player}${boulder}`).value
+        const zoneAttempts = document.getElementById(`zone_attempts_${player}${boulder}`).value
+        const isZone = document.getElementById(`zone_done_${player}${boulder}`).checked
+        const isTop = document.getElementById(`top_done_${player}${boulder}`).checked
+        sendBoulderResult(player, boulder, topAttempts, zoneAttempts, isZone, isTop)
+    }
+    table.appendChild(submitButton)
+
+    return table
+}
+
+function createScoreboard(numPlayers, numBoulders) {
+    const container = document.getElementById("scoreboard-container")
+    container.innerHTML = ""
+
+    const table = document.createElement("table")
+
+    const thead = document.createElement("thead")
+    const headerRow = document.createElement("tr")
+    headerRow.appendChild(document.createElement("th"))
+
+    for (let b = 1; b <= numBoulders; b++) {
+        const th = document.createElement("th")
+        th.textContent = `Boulder${b}`
+        headerRow.appendChild(th)
+    }
+
+    thead.appendChild(headerRow)
+    table.appendChild(thead)
+
+    const tbody = document.createElement("tbody")
+
+    for (let p = 1; p <= numPlayers; p++) {
+        const row = document.createElement("tr")
+        const playerCell = document.createElement("td")
+        playerCell.textContent = `Player${p}`
+        row.appendChild(playerCell)
+
+        for (let b = 1; b <= numBoulders; b++) {
+            const cell = document.createElement("td")
+            cell.appendChild(createMiniTable(p, b))
+            row.appendChild(cell)
+        }
+
+        tbody.appendChild(row)
+    }
+
+    table.appendChild(tbody)
+    container.appendChild(table)
+}
+
+function selectRoom(id) {
+    tournamentId = id
+    document.getElementById("room-title").textContent = `Tournament ${tournamentId}`
+    connect(tournamentId)
+    createScoreboard(4, 4)
+}
+
+window.onload = initPage
