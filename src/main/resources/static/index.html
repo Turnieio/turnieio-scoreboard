@@ -62,13 +62,14 @@
 <div id="scoreboard-container"></div>
 
 <script>
+    const tournamentId = 1
     let stompClient = null;
 
     function connect() {
         const socket = new SockJS('/ws-scoreboard');
         stompClient = Stomp.over(socket);
         stompClient.connect({}, () => {
-            stompClient.subscribe('/topic/results', (result) => {
+            stompClient.subscribe(`/topic/results/${tournamentId}`, (result) => {
                 console.log(result)
             })
         });
@@ -80,12 +81,12 @@
             top: isTop,
             zoneAttempts: zoneAttempts,
             topAttempts: topAttempts,
-            tournamentId: 1,
+            tournamentId: tournamentId,
             playerName: player,
             boulderNumber: boulder
         };
         console.log(resultDto)
-        stompClient.send("/app/result/update", {}, JSON.stringify(resultDto));
+        stompClient.send(`/app/result/update/${tournamentId}`, {}, JSON.stringify(resultDto));
     }
 
     function createMiniTable(player, boulder) {
