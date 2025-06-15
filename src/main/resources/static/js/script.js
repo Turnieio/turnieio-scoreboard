@@ -3,7 +3,23 @@ let stompClient = null
 let currentSubscription = null
 
 function initPage() {
-    selectRoom(1) //default room
+    fetchTournaments()
+}
+
+function fetchTournaments() {
+    fetch(`http://localhost:8080/api/tournaments`)
+        .then(res => res.json())
+        .then(tournaments => createTournamentsSection(tournaments))
+}
+
+function createTournamentsSection(tournaments) {
+    let tournamentsList = document.getElementById("room-list")
+    tournaments.forEach(tournament => {
+        const tournamentButton = document.createElement('button')
+        tournamentButton.textContent = `${tournament.name}`
+        tournamentButton.onclick = () => selectRoom(tournament)
+        tournamentsList.appendChild(tournamentButton)
+    })
 }
 
 function connect(tournamentId) {
@@ -95,7 +111,7 @@ function createMiniTable(player, boulder) {
     return table
 }
 
-function createScoreboard(numPlayers, numBoulders) {
+function createScoreboard(players, boulders) {
     const container = document.getElementById("scoreboard-container")
     container.innerHTML = ""
 
@@ -105,41 +121,41 @@ function createScoreboard(numPlayers, numBoulders) {
     const headerRow = document.createElement("tr")
     headerRow.appendChild(document.createElement("th"))
 
-    for (let b = 1; b <= numBoulders; b++) {
+    boulders.forEach(boulder => {
         const th = document.createElement("th")
-        th.textContent = `Boulder${b}`
+        th.textContent = `Boulder ${boulder}`
         headerRow.appendChild(th)
-    }
+    })
 
     thead.appendChild(headerRow)
     table.appendChild(thead)
 
     const tbody = document.createElement("tbody")
 
-    for (let p = 1; p <= numPlayers; p++) {
+    players.forEach(player => {
         const row = document.createElement("tr")
         const playerCell = document.createElement("td")
-        playerCell.textContent = `Player${p}`
+        playerCell.textContent = `${player}`
         row.appendChild(playerCell)
 
-        for (let b = 1; b <= numBoulders; b++) {
+        boulders.forEach(boulder => {
             const cell = document.createElement("td")
-            cell.appendChild(createMiniTable(p, b))
+            cell.appendChild(createMiniTable(player, boulder))
             row.appendChild(cell)
-        }
+        })
 
         tbody.appendChild(row)
-    }
+    })
 
     table.appendChild(tbody)
     container.appendChild(table)
 }
 
-function selectRoom(id) {
-    tournamentId = id
+function selectRoom(tournament) {
+    tournamentId = tournament.name
     document.getElementById("room-title").textContent = `Tournament ${tournamentId}`
     connect(tournamentId)
-    createScoreboard(4, 4)
+    createScoreboard(tournament.players, tournament.boulders)
 }
 
 window.onload = initPage
