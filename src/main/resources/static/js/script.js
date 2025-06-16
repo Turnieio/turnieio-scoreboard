@@ -41,9 +41,22 @@ function connect(tournamentId) {
 function subscribeToTournament(tournamentId) {
     currentSubscription = stompClient.subscribe(`/topic/results/${tournamentId}`, (message) => {
         const result = JSON.parse(message.body)
-        console.log("Update from tournament " + tournamentId, result)
-        // TODO: update fields
+        updateFields(result)
     })
+}
+
+function updateFields(result) {
+    const playerName = result.playerName
+    const boulderNumber = result.boulderNumber
+    const topAttempts = document.getElementById(`top_attempts_${playerName}${boulderNumber}`)
+    const zoneAttempts = document.getElementById(`zone_attempts_${playerName}${boulderNumber}`)
+    const isZone = document.getElementById(`zone_done_${playerName}${boulderNumber}`)
+    const isTop = document.getElementById(`top_done_${playerName}${boulderNumber}`)
+
+    topAttempts.value = result.topAttempts
+    zoneAttempts.value = result.zoneAttempts
+    isZone.checked = result.zone
+    isTop.checked = result.top
 }
 
 function sendBoulderResult(player, boulder, topAttempts, zoneAttempts, isZone, isTop) {
