@@ -1,5 +1,5 @@
 function fetchTournaments() {
-    fetch(`http://localhost:8080/api/tournaments`)
+    fetch(`http://localhost:8080/api/tournaments/getAll`)
         .then(res => res.json())
         .then(tournaments => createTournamentsSection(tournaments))
 }
