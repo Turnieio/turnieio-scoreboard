@@ -142,3 +142,63 @@ function createScoreboard(players, boulders) {
     table.appendChild(tbody)
     container.appendChild(table)
 }
+
+function createLeaderboard(players, boulders) {
+    const container = document.getElementById("leaderboard-container")
+    container.innerHTML = ""
+
+    const table = document.createElement("table")
+
+    const thead = document.createElement("thead")
+    const headerRow = document.createElement("tr")
+    headerRow.appendChild(document.createElement("th"))
+
+    boulders.forEach(boulder => {
+        const th = document.createElement("th")
+        th.textContent = `Boulder ${boulder}`
+        headerRow.appendChild(th)
+    })
+
+    const resultHeader = document.createElement("th")
+    resultHeader.textContent = "Result"
+    headerRow.appendChild(resultHeader)
+
+    thead.appendChild(headerRow)
+    table.appendChild(thead)
+
+    const tbody = document.createElement("tbody")
+
+    players.forEach(player => {
+        const row = document.createElement("tr")
+        const playerCell = document.createElement("td")
+        playerCell.textContent = `${player}`
+        row.appendChild(playerCell)
+
+        boulders.forEach(boulder => {
+            const cell = document.createElement("td")
+            cell.appendChild(fillPoints(player, boulder))
+            row.appendChild(cell)
+        })
+
+        const resultCell = document.createElement("td")
+        resultCell.appendChild(fillResultPoints(player))
+        row.appendChild(resultCell)
+
+        tbody.appendChild(row)
+    })
+
+    table.appendChild(tbody)
+    container.appendChild(table)
+}
+
+function fillPoints(player, boulder) {
+    const points = document.createElement("div")
+    points.innerText = "1"
+    return points
+}
+
+function fillResultPoints(player) {
+    const points = document.createElement("div")
+    points.innerText = "1"
+    return points
+}

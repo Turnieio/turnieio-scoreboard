@@ -35,6 +35,7 @@ function selectRoom(tournament) {
     connect(tournamentId)
     createScoreboard(tournament.players, tournament.boulders)
     fetchScoreboard(tournamentId)
+    createLeaderboard(tournament.players, tournament.boulders)
 }
 
 window.onload = initPage
