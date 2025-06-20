@@ -17,4 +17,6 @@ public class BoulderResultDto {
     private String tournamentId;
     private String playerName;
     private String boulderNumber;
+
+    private double points;
 }

@@ -15,6 +15,8 @@ public class BoulderResultService {
     private final BoulderResultRepository repository;
 
     public BoulderResultDto save(BoulderResultDto resultDto) {
+        var points = calculatePoints(resultDto);
+        resultDto.setPoints(points);
         var result = BoulderMapper.mapBoulderResultDtoToBoulderResult(resultDto);
         repository.save(result);
         return resultDto;
@@ -26,5 +28,16 @@ public class BoulderResultService {
         return results.stream()
                 .map(BoulderMapper::mapBoulderResultToBoulderResultDto)
                 .toList();
+    }
+
+    private double calculatePoints(BoulderResultDto result) {
+        var topValue = 15;
+        var zoneValue = 10;
+        var pointsLostPerAttempt = 0.1;
+        var hasTop = result.isTop() ? 1 : 0;
+        var hasZone = result.isZone() ? 1 : 0;
+
+        return hasTop * (topValue - ((result.getTopAttempts() - 1) * pointsLostPerAttempt))
+                + hasZone * (zoneValue - ((result.getZoneAttempts() - 1) * pointsLostPerAttempt));
     }
 }

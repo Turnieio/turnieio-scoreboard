@@ -13,7 +13,8 @@ public class BoulderMapper {
                 result.getTopAttempts(),
                 result.getTournamentId(),
                 result.getPlayerName(),
-                result.getBoulderNumber());
+                result.getBoulderNumber(),
+                result.getPoints());
     }
 
     public static BoulderResult mapBoulderResultDtoToBoulderResult(BoulderResultDto resultDto) {
@@ -25,6 +26,7 @@ public class BoulderMapper {
                 resultDto.getTopAttempts(),
                 resultDto.getTournamentId(),
                 resultDto.getPlayerName(),
-                resultDto.getBoulderNumber());
+                resultDto.getBoulderNumber(),
+                resultDto.getPoints());
     }
 }

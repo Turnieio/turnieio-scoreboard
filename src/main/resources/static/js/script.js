@@ -34,8 +34,10 @@ function selectRoom(tournament) {
     document.getElementById("room-title").textContent = `Tournament ${tournamentId}`
     connect(tournamentId)
     createScoreboard(tournament.players, tournament.boulders)
-    fetchScoreboard(tournamentId)
     createLeaderboard(tournament.players, tournament.boulders)
+    fetchScoreboard(tournamentId).then(results => {
+        addResultPoints(tournament.players, tournament.boulders)
+    })
 }
 
 window.onload = initPage

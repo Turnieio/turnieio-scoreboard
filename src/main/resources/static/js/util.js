@@ -5,9 +5,12 @@ function fetchTournaments() {
 }
 
 function fetchScoreboard(tournamentId) {
-    fetch(`http://localhost:8080/api/scores/results/${tournamentId}`)
+    return fetch(`http://localhost:8080/api/scores/results/${tournamentId}`)
         .then(res => res.json())
-        .then(results => fillScoreboard(results))
+        .then(results => {
+            fillScoreboard(results)
+            return results
+        })
 }
 
 function fillScoreboard(results) {
@@ -31,11 +34,14 @@ function updateFields(result) {
     const zoneAttempts = document.getElementById(`zone_attempts_${playerName}${boulderNumber}`)
     const isZone = document.getElementById(`zone_done_${playerName}${boulderNumber}`)
     const isTop = document.getElementById(`top_done_${playerName}${boulderNumber}`)
+    const playerPoints = document.getElementById(`points_${playerName}${boulderNumber}`)
 
     topAttempts.value = result.topAttempts
     zoneAttempts.value = result.zoneAttempts
     isZone.checked = result.zone
     isTop.checked = result.top
+    playerPoints.innerText = result.points
+    addSingleResultPoints(result)
 }
 
 function sendBoulderResult(player, boulder, topAttempts, zoneAttempts, isZone, isTop) {
@@ -176,12 +182,15 @@ function createLeaderboard(players, boulders) {
 
         boulders.forEach(boulder => {
             const cell = document.createElement("td")
-            cell.appendChild(fillPoints(player, boulder))
+            const pointsDiv = document.createElement("div")
+            pointsDiv.id = `points_${player}${boulder}`
+            pointsDiv.innerText = '0'
+            cell.appendChild(pointsDiv)
             row.appendChild(cell)
         })
 
         const resultCell = document.createElement("td")
-        resultCell.appendChild(fillResultPoints(player))
+        resultCell.appendChild(createResultPointsDiv(player))
         row.appendChild(resultCell)
 
         tbody.appendChild(row)
@@ -191,14 +200,27 @@ function createLeaderboard(players, boulders) {
     container.appendChild(table)
 }
 
-function fillPoints(player, boulder) {
-    const points = document.createElement("div")
-    points.innerText = "1"
-    return points
+function createResultPointsDiv(player) {
+    const resultPoints = document.createElement("div")
+    resultPoints.id = `result_points_${player}`
+    return resultPoints
 }
 
-function fillResultPoints(player) {
-    const points = document.createElement("div")
-    points.innerText = "1"
-    return points
+function addResultPoints(players, boulders) {
+    players.forEach(player => {
+        const resultPoints = document.getElementById(`result_points_${player}`)
+        let points = 0
+        boulders.forEach(boulder => {
+            const boulderPoints = document.getElementById(`points_${player}${boulder}`)
+            const boulderPointsValue = boulderPoints.innerText
+            points += parseFloat(boulderPointsValue)
+        })
+        resultPoints.innerText = points
+    })
+}
+
+function addSingleResultPoints(result) {
+    const resultPoints = document.getElementById(`result_points_${result.playerName}`)
+    const currentPoints = parseFloat(resultPoints.innerText)
+    resultPoints.innerText = currentPoints + parseFloat(result.points)
 }
