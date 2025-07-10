@@ -1,11 +1,13 @@
+const host = window.location.host
+
 function fetchTournaments() {
-    fetch(`http://localhost:8080/api/tournaments/getAll`)
+    fetch(`http://${host}/api/tournaments/getAll`)
         .then(res => res.json())
         .then(tournaments => createTournamentsSection(tournaments))
 }
 
 function fetchScoreboard(tournamentId) {
-    return fetch(`http://localhost:8080/api/scores/results/${tournamentId}`)
+    return fetch(`http://${host}/api/scores/results/${tournamentId}`)
         .then(res => res.json())
         .then(results => {
             fillScoreboard(results)
