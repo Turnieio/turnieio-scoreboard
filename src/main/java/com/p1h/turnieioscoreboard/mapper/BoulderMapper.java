@@ -29,4 +29,17 @@ public class BoulderMapper {
                 resultDto.getBoulderNumber(),
                 resultDto.getPoints());
     }
+
+    public static BoulderResult mapBoulderResultDtoToBoulderResultExisting(BoulderResultDto resultDto, String id) {
+        return  new BoulderResult(
+                id,
+                resultDto.isZone(),
+                resultDto.isTop(),
+                resultDto.getZoneAttempts(),
+                resultDto.getTopAttempts(),
+                resultDto.getTournamentId(),
+                resultDto.getPlayerName(),
+                resultDto.getBoulderNumber(),
+                resultDto.getPoints());
+    }
 }

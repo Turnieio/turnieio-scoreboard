@@ -1,6 +1,7 @@
 package com.p1h.turnieioscoreboard.service;
 
 import com.p1h.turnieioscoreboard.mapper.BoulderMapper;
+import com.p1h.turnieioscoreboard.model.BoulderResult;
 import com.p1h.turnieioscoreboard.model.BoulderResultDto;
 import com.p1h.turnieioscoreboard.repository.BoulderResultRepository;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +18,19 @@ public class BoulderResultService {
     public BoulderResultDto save(BoulderResultDto resultDto) {
         var points = calculatePoints(resultDto);
         resultDto.setPoints(points);
-        var result = BoulderMapper.mapBoulderResultDtoToBoulderResult(resultDto);
+        BoulderResult result;
+
+        var existingResult = repository
+                .findByTournamentIdAndPlayerNameAndBoulderNumber(
+                        resultDto.getTournamentId(),
+                        resultDto.getPlayerName(),
+                        resultDto.getBoulderNumber());
+
+        result = existingResult
+                .map(boulderResult -> BoulderMapper
+                        .mapBoulderResultDtoToBoulderResultExisting(resultDto, boulderResult.getId()))
+                .orElseGet(() -> BoulderMapper.mapBoulderResultDtoToBoulderResult(resultDto));
+
         repository.save(result);
         return resultDto;
     }
