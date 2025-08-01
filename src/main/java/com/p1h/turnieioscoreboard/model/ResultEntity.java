@@ -3,25 +3,22 @@ package com.p1h.turnieioscoreboard.model;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-@Document("boulderResults")
+@Document("results")
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
-public class BoulderResult {
+@SuperBuilder
+public abstract class ResultEntity {
     @Id
     private String id;
 
-    private boolean zone;
-    private boolean top;
-    private int zoneAttempts;
-    private int topAttempts;
-
     private String tournamentId;
     private String playerName;
-    private String boulderNumber;
-
     private double points;
+
+    public abstract ResultDto toDto();
 }
