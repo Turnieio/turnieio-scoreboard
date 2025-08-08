@@ -1,6 +1,7 @@
 package com.p1h.turnieioscoreboard.mapper;
 
 import com.p1h.turnieioscoreboard.model.BoulderResultEntity;
+import com.p1h.turnieioscoreboard.model.LeadResultEntity;
 import com.p1h.turnieioscoreboard.model.ResultDto;
 
 public class ResultMapper {
@@ -29,6 +30,23 @@ public class ResultMapper {
                 .top(resultDto.isTop())
                 .zoneAttempts(resultDto.getZoneAttempts())
                 .topAttempts(resultDto.getTopAttempts())
+                .build();
+    }
+
+    public static LeadResultEntity mapLeadResultDtoToLeadResult(ResultDto resultDto) {
+        return LeadResultEntity.builder()
+                .tournamentId(resultDto.getTournamentId())
+                .playerName(resultDto.getPlayerName())
+                .points(resultDto.getPoints())
+                .build();
+    }
+
+    public static LeadResultEntity mapLeadResultDtoToLeadResultExisting(ResultDto resultDto, String id) {
+        return LeadResultEntity.builder()
+                .id(id)
+                .tournamentId(resultDto.getTournamentId())
+                .playerName(resultDto.getPlayerName())
+                .points(resultDto.getPoints())
                 .build();
     }
 }

@@ -6,6 +6,7 @@ import com.p1h.turnieioscoreboard.model.ResultEntity;
 import com.p1h.turnieioscoreboard.model.ResultDto;
 import com.p1h.turnieioscoreboard.model.tournament.TournamentType;
 import com.p1h.turnieioscoreboard.repository.BoulderResultRepository;
+import com.p1h.turnieioscoreboard.repository.LeadResultRepository;
 import com.p1h.turnieioscoreboard.repository.ResultRepository;
 import com.p1h.turnieioscoreboard.repository.TournamentRepository;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,7 @@ public class ResultService {
 
     private final ResultRepository resultRepository;
     private final BoulderResultRepository boulderResultRepository;
+    private final LeadResultRepository leadResultRepository;
     private final TournamentRepository tournamentRepository;
 
     public ResultDto save(ResultDto resultDto) {
@@ -54,7 +56,14 @@ public class ResultService {
                                 .mapBoulderResultDtoToBoulderResultExisting(resultDto, boulderResult.getId()))
                         .orElseGet(() -> ResultMapper.mapBoulderResultDtoToBoulderResult(resultDto));
             }
-            case LEAD -> LeadResultEntity.builder().build();
+            case LEAD -> {
+                var existingResult = leadResultRepository.findByTournamentIdAndPlayerName(
+                        resultDto.getTournamentId(),
+                        resultDto.getPlayerName());
+                yield existingResult.map(leadResult -> ResultMapper
+                                .mapLeadResultDtoToLeadResultExisting(resultDto, leadResult.getId()))
+                        .orElseGet(() -> ResultMapper.mapLeadResultDtoToLeadResult(resultDto));
+            }
             case TFT -> null;
         };
 
