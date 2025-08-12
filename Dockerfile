@@ -2,7 +2,7 @@ FROM eclipse-temurin:17
 
 WORKDIR /app
 
-COPY build/libs/turnieio-scoreboard-0.2.jar turnieio-scoreboard.jar
+COPY build/libs/turnieio-scoreboard-0.3.jar turnieio-scoreboard.jar
 
 EXPOSE 8083
 

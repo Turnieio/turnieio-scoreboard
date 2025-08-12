@@ -1,12 +1,8 @@
 package com.p1h.turnieioscoreboard.service;
 
-import com.p1h.turnieioscoreboard.mapper.ResultMapper;
-import com.p1h.turnieioscoreboard.model.LeadResultEntity;
-import com.p1h.turnieioscoreboard.model.ResultEntity;
 import com.p1h.turnieioscoreboard.model.ResultDto;
+import com.p1h.turnieioscoreboard.model.ResultEntity;
 import com.p1h.turnieioscoreboard.model.tournament.TournamentType;
-import com.p1h.turnieioscoreboard.repository.BoulderResultRepository;
-import com.p1h.turnieioscoreboard.repository.LeadResultRepository;
 import com.p1h.turnieioscoreboard.repository.ResultRepository;
 import com.p1h.turnieioscoreboard.repository.TournamentRepository;
 import lombok.RequiredArgsConstructor;
@@ -19,9 +15,8 @@ import java.util.List;
 public class ResultService {
 
     private final ResultRepository resultRepository;
-    private final BoulderResultRepository boulderResultRepository;
-    private final LeadResultRepository leadResultRepository;
     private final TournamentRepository tournamentRepository;
+    private final ResultHandlers resultHandlers;
 
     public ResultDto save(ResultDto resultDto) {
         var tournamentType = tournamentRepository.findByName(resultDto.getTournamentId()).getType();
@@ -43,31 +38,13 @@ public class ResultService {
     }
 
     private ResultEntity createResult(ResultDto resultDto, TournamentType tournamentType) {
-        var result = switch (tournamentType) {
-            case BOULDER -> {
-                var existingResult = boulderResultRepository
-                        .findByTournamentIdAndPlayerNameAndBoulderNumber(
-                                resultDto.getTournamentId(),
-                                resultDto.getPlayerName(),
-                                resultDto.getBoulderNumber());
+        var handler = resultHandlers.getHandler(tournamentType);
 
-                yield existingResult
-                        .map(boulderResult -> ResultMapper
-                                .mapBoulderResultDtoToBoulderResultExisting(resultDto, boulderResult.getId()))
-                        .orElseGet(() -> ResultMapper.mapBoulderResultDtoToBoulderResult(resultDto));
-            }
-            case LEAD -> {
-                var existingResult = leadResultRepository.findByTournamentIdAndPlayerName(
-                        resultDto.getTournamentId(),
-                        resultDto.getPlayerName());
-                yield existingResult.map(leadResult -> ResultMapper
-                                .mapLeadResultDtoToLeadResultExisting(resultDto, leadResult.getId()))
-                        .orElseGet(() -> ResultMapper.mapLeadResultDtoToLeadResult(resultDto));
-            }
-            case TFT -> null;
-        };
+        if (handler == null) {
+            throw new IllegalArgumentException("No handler for type: " + tournamentType);
+        }
 
-        return result;
+        return handler.apply(resultDto);
     }
 
     private double calculatePoints(ResultDto result, TournamentType tournamentType) {
