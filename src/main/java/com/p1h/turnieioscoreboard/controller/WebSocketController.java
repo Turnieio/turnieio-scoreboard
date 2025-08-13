@@ -1,6 +1,6 @@
 package com.p1h.turnieioscoreboard.controller;
 
-import com.p1h.turnieioscoreboard.model.result.BoulderResultDto;
+import com.p1h.turnieioscoreboard.model.result.ResultDto;
 import com.p1h.turnieioscoreboard.service.ResultService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
@@ -16,9 +16,8 @@ public class WebSocketController {
     private final SimpMessagingTemplate messagingTemplate;
 
     @MessageMapping("/result/update/{tournamentId}")
-    public void updateScore(@DestinationVariable String tournamentId, BoulderResultDto boulderResultDto) {
-        var result = resultService.save(boulderResultDto);
+    public <R extends ResultDto> void updateScore(@DestinationVariable String tournamentId, R resultDto) {
+        var result = resultService.save(resultDto);
         messagingTemplate.convertAndSend("/topic/results/" + tournamentId, result);
     }
-
 }
