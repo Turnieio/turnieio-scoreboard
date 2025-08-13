@@ -1,6 +1,6 @@
 package com.p1h.turnieioscoreboard.repository;
 
-import com.p1h.turnieioscoreboard.model.BoulderResultEntity;
+import com.p1h.turnieioscoreboard.model.result.BoulderResultEntity;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.Optional;

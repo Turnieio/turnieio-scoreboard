@@ -1,4 +1,4 @@
-package com.p1h.turnieioscoreboard.model;
+package com.p1h.turnieioscoreboard.model.result;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

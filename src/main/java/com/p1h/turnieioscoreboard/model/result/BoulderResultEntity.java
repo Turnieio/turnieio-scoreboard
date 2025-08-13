@@ -1,4 +1,4 @@
-package com.p1h.turnieioscoreboard.model;
+package com.p1h.turnieioscoreboard.model.result;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -21,8 +21,8 @@ public class BoulderResultEntity extends ResultEntity {
     private int topAttempts;
 
     @Override
-    public ResultDto toDto() {
-        return ResultDto.builder()
+    public BoulderResultDto toDto() {
+        return BoulderResultDto.builder()
                 .tournamentId(getTournamentId())
                 .playerName(getPlayerName())
                 .points(getPoints())

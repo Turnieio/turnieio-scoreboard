@@ -1,4 +1,4 @@
-package com.p1h.turnieioscoreboard.model;
+package com.p1h.turnieioscoreboard.model.result;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -17,8 +17,8 @@ public class LeadResultEntity extends ResultEntity {
     private boolean leadTop;
 
     @Override
-    public ResultDto toDto() {
-        return ResultDto.builder()
+    public LeadResultDto toDto() {
+        return LeadResultDto.builder()
                 .tournamentId(getTournamentId())
                 .playerName(getPlayerName())
                 .points(getPoints())

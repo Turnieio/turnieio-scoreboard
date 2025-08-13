@@ -1,7 +1,8 @@
 package com.p1h.turnieioscoreboard.service;
 
-import com.p1h.turnieioscoreboard.model.ResultDto;
-import com.p1h.turnieioscoreboard.model.ResultEntity;
+import com.p1h.turnieioscoreboard.model.result.BoulderResultDto;
+import com.p1h.turnieioscoreboard.model.result.ResultDto;
+import com.p1h.turnieioscoreboard.model.result.ResultEntity;
 import com.p1h.turnieioscoreboard.model.tournament.TournamentType;
 import com.p1h.turnieioscoreboard.repository.ResultRepository;
 import com.p1h.turnieioscoreboard.repository.TournamentRepository;
@@ -18,7 +19,7 @@ public class ResultService {
     private final TournamentRepository tournamentRepository;
     private final ResultHandlers resultHandlers;
 
-    public ResultDto save(ResultDto resultDto) {
+    public <T extends ResultDto> T save(T resultDto) {
         var tournamentType = tournamentRepository.findByName(resultDto.getTournamentId()).getType();
 
         var points = calculatePoints(resultDto, tournamentType);
@@ -48,15 +49,19 @@ public class ResultService {
     }
 
     private double calculatePoints(ResultDto result, TournamentType tournamentType) {
-        var topValue = 15;
-        var zoneValue = 10;
-        var pointsLostPerAttempt = 0.1;
-        var hasTop = result.isTop() ? 1 : 0;
-        var hasZone = result.isZone() ? 1 : 0;
-
         return switch (tournamentType) {
-            case BOULDER -> hasTop * (topValue - ((result.getTopAttempts() - 1) * pointsLostPerAttempt))
-                    + hasZone * (zoneValue - ((result.getZoneAttempts() - 1) * pointsLostPerAttempt));
+            case BOULDER -> {
+                if (result instanceof BoulderResultDto boulderResult) {
+                    var topValue = 15;
+                    var zoneValue = 10;
+                    var pointsLostPerAttempt = 0.1;
+                    var hasTop = boulderResult.isTop() ? 1 : 0;
+                    var hasZone = boulderResult.isZone() ? 1 : 0;
+                    yield hasTop * (topValue - ((boulderResult.getTopAttempts() - 1) * pointsLostPerAttempt))
+                            + hasZone * (zoneValue - ((boulderResult.getZoneAttempts() - 1) * pointsLostPerAttempt));
+                }
+                throw new IllegalArgumentException("BoulderResultDto expected for BOULDER type");
+            }
             case LEAD -> result.getPoints();
             case TFT -> 0;
         };

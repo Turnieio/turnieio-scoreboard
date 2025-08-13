@@ -1,6 +1,6 @@
 package com.p1h.turnieioscoreboard.controller;
 
-import com.p1h.turnieioscoreboard.model.ResultDto;
+import com.p1h.turnieioscoreboard.model.result.ResultDto;
 import com.p1h.turnieioscoreboard.service.ResultService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
