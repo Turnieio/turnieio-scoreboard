@@ -20,4 +20,9 @@ public class TournamentDto {
     //Optional values tied to tournament type
     private List<Integer> boulders;
     private Integer moves;
+
+    // TFT
+    private Integer days;
+    private Integer games;
+    private TftFinalFormat finalFormat;
 }

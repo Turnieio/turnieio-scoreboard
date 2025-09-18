@@ -62,8 +62,7 @@ public class ResultService {
                 }
                 throw new IllegalArgumentException("BoulderResultDto expected for BOULDER type");
             }
-            case LEAD -> result.getPoints();
-            case TFT -> 0;
+            case LEAD, TFT -> result.getPoints();
         };
     }
 }

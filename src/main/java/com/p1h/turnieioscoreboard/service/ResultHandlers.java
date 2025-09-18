@@ -5,6 +5,7 @@ import com.p1h.turnieioscoreboard.model.result.*;
 import com.p1h.turnieioscoreboard.model.tournament.TournamentType;
 import com.p1h.turnieioscoreboard.repository.BoulderResultRepository;
 import com.p1h.turnieioscoreboard.repository.LeadResultRepository;
+import com.p1h.turnieioscoreboard.repository.TftResultRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -17,11 +18,15 @@ public class ResultHandlers {
     private final Map<TournamentType, Function<ResultDto, ResultEntity>> handlers;
     private final BoulderResultRepository boulderResultRepository;
     private final LeadResultRepository leadResultRepository;
+    private final TftResultRepository tftResultRepository;
+
     public ResultHandlers(
             BoulderResultRepository boulderResultRepository,
-            LeadResultRepository leadResultRepository) {
+            LeadResultRepository leadResultRepository,
+            TftResultRepository tftResultRepository) {
         this.boulderResultRepository = boulderResultRepository;
         this.leadResultRepository = leadResultRepository;
+        this.tftResultRepository = tftResultRepository;
         handlers = Map.of(
                 TournamentType.BOULDER, dto -> {
                     if (dto instanceof BoulderResultDto boulderDto) {
@@ -44,6 +49,17 @@ public class ResultHandlers {
                         );
                     }
                     throw new IllegalArgumentException("Expected LeadResultDto for LEAD type");
+                },
+                TournamentType.TFT, dto -> {
+                    if (dto instanceof TftResultDto tftDto) {
+                        return createOrUpdateResult(
+                                tftDto,
+                                this::findTftResult,
+                                ResultMapper::mapTftResultDtoToTftResultExisting,
+                                ResultMapper::mapTftResultDtoToTftResult
+                        );
+                    }
+                    throw new IllegalArgumentException("Expected TftResultDto for TFT type");
                 }
         );
     }
@@ -71,6 +87,11 @@ public class ResultHandlers {
     private Optional<LeadResultEntity> findLeadResult(LeadResultDto dto) {
         return leadResultRepository.findByTournamentIdAndPlayerName(
                 dto.getTournamentId(), dto.getPlayerName());
+    }
+
+    private Optional<TftResultEntity> findTftResult(TftResultDto dto) {
+        return tftResultRepository.findByTournamentIdAndPlayerNameAndDayAndGame(
+                dto.getTournamentId(), dto.getPlayerName(), dto.getDay(), dto.getGame());
     }
 
 }

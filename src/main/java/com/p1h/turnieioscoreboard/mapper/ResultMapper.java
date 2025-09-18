@@ -1,9 +1,6 @@
 package com.p1h.turnieioscoreboard.mapper;
 
-import com.p1h.turnieioscoreboard.model.result.BoulderResultEntity;
-import com.p1h.turnieioscoreboard.model.result.LeadResultDto;
-import com.p1h.turnieioscoreboard.model.result.LeadResultEntity;
-import com.p1h.turnieioscoreboard.model.result.BoulderResultDto;
+import com.p1h.turnieioscoreboard.model.result.*;
 
 public class ResultMapper {
 
@@ -48,6 +45,27 @@ public class ResultMapper {
                 .tournamentId(leadResultDto.getTournamentId())
                 .playerName(leadResultDto.getPlayerName())
                 .points(leadResultDto.getPoints())
+                .build();
+    }
+
+    public static TftResultEntity mapTftResultDtoToTftResult(TftResultDto tftResultDto) {
+        return TftResultEntity.builder()
+                .tournamentId(tftResultDto.getTournamentId())
+                .playerName(tftResultDto.getPlayerName())
+                .points(tftResultDto.getPoints())
+                .day(tftResultDto.getDay())
+                .game(tftResultDto.getGame())
+                .build();
+    }
+
+    public static TftResultEntity mapTftResultDtoToTftResultExisting(TftResultDto tftResultDto, String id) {
+        return TftResultEntity.builder()
+                .id(id)
+                .tournamentId(tftResultDto.getTournamentId())
+                .playerName(tftResultDto.getPlayerName())
+                .points(tftResultDto.getPoints())
+                .day(tftResultDto.getDay())
+                .game(tftResultDto.getGame())
                 .build();
     }
 }

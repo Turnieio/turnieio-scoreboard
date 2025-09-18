@@ -17,7 +17,8 @@ import lombok.experimental.SuperBuilder;
 )
 @JsonSubTypes({
         @JsonSubTypes.Type(value = BoulderResultDto.class, name = "BOULDER"),
-        @JsonSubTypes.Type(value = LeadResultDto.class, name = "LEAD")
+        @JsonSubTypes.Type(value = LeadResultDto.class, name = "LEAD"),
+        @JsonSubTypes.Type(value = TftResultDto.class, name = "TFT")
 })
 public abstract class ResultDto {
     private String tournamentId;
